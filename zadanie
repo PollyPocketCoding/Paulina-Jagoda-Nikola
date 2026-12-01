@@ -1,0 +1,70 @@
+import random
+
+
+def losuj():
+  liczba_pierwsza = str(random.randint(1, 9))
+  liczba_druga = str(random.randint(0, 9))
+  liczba_trzecia = str(random.randint(0, 9))
+  liczba_czwarta = str(random.randint(0, 9))
+  return liczba_pierwsza + liczba_druga + liczba_trzecia + liczba_czwarta
+
+
+def pobierz_strzal():
+  while True:
+    strzal = input("Podaj 4-cyfrową liczbę (pierwsza cyfra 1-9): ").strip()
+    if len(strzal) == 4 and strzal.isdigit() and strzal[0] != "0":
+      return strzal
+    print("Nieprawidłowy format. Wpisz dokładnie 4 cyfry, bez zera na początku.")
+
+
+def sprawdz_wordle_tekstowo(wylosowany, strzal):
+  wynik = ["BRAK"] * 4
+  wylosowany_lista = list(wylosowany)
+  strzal_lista = list(strzal)
+
+
+  for i in range(4):
+    if strzal_lista[i] == wylosowany_lista[i]:
+      wynik[i] = "TRAFIENIE (dobra pozycja)"
+      wylosowany_lista[i] = None
+      strzal_lista[i] = None
+
+
+  for i in range(4):
+    if strzal_lista[i] is not None and strzal_lista[i] in wylosowany_lista:
+      wynik[i] = "ZŁA POZYCIJA (cyfra występuje)"
+      indeks = wylosowany_lista.index(strzal_lista[i])
+      wylosowany_lista[indeks] = None
+
+  return wynik
+
+
+uklad = losuj()
+max_prob = 6
+wygrana = False
+historia_gier = []
+
+print("=== LICZBOWE WORDLE (MECHANIKA) ===")
+print("Odgadnij 4-cyfrową liczbę w 6 próbach.\n")
+
+for numer_proby in range(1, max_prob + 1):
+  print(f"--- Próba {numer_proby} z {max_prob} ---")
+  strzal = pobierz_strzal()
+  wynik = sprawdz_wordle_tekstowo(uklad, strzal)
+
+  historia_gier.append((strzal, wynik))
+
+  print("\nHistoria prób:")
+  for nr, (wpisana_liczba, statusy) in enumerate(historia_gier, 1):
+    print(f"Próba {nr}: {wpisana_liczba}")
+    for i in range(4):
+      print(f"  Cyfra {wpisana_liczba[i]} -> {statusy[i]}")
+    print()
+
+  if strzal == uklad:
+    print(f"Gratulacje! Odgadłeś liczbę w {numer_proby} próbie!")
+    wygrana = True
+    break
+
+if not wygrana:
+  print(f"Koniec prób! Szukana liczba to: {uklad}")
